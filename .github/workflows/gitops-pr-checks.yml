@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: yamllint
-	working-directory: GitOps
-	run: |
-	  pip install yamllint
-	  yamllint .
+        working-directory: GitOps
+        run: |
+          pip install yamllint
+          yamllint .
