@@ -51,6 +51,7 @@ The `gitops-pr-checks` workflow runs on pull requests, and on pushes to `main`, 
 - Runs on GitHub-hosted `ubuntu-latest`, so nothing touches the cluster
 - Uses `permissions: contents: read`, which limits the automatic `GITHUB_TOKEN` to reading repository contents. Any scope not listed is set to none, so a compromised action could not push commits or alter workflows
 - Lints all YAML with yamllint using the rules in `GitOps/.yamllint`
+- Validates manifests against the Kubernetes 1.30 API schemas with kubeconform in strict mode, so unknown or misspelled fields fail the check
 
 Run the same check locally before pushing:
 
@@ -85,7 +86,7 @@ This repository is public, so the deployment side is designed with that in mind:
 
 - [x] `gitops-lab` namespace manifest, applied once as the bootstrap step
 - [x] yamllint PR check
-- [ ] kubeconform PR check
+- [x] kubeconform PR check
 - [ ] gitleaks PR check
 - [ ] Trivy config scan
 - [ ] SOPS + age for secrets
