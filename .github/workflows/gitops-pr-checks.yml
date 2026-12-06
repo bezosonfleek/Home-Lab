@@ -26,3 +26,9 @@ jobs:
         run: |
           pip install yamllint
           yamllint .
+
+      - name: kubeconform
+        working-directory: GitOps
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          ./kubeconform -strict -summary -kubernetes-version 1.30.0 platform
