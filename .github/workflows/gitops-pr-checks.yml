@@ -39,3 +39,14 @@ jobs:
         run: |
           curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz | tar xz gitleaks
           ./gitleaks detect --source . --redact --verbose
+
+      - name: trivy config scan
+        run: |
+          VER=0.77.0
+          BASE=https://github.com/aquasecurity/trivy/releases/download/v${VER}
+          cd "$RUNNER_TEMP"
+          curl -sSL -O ${BASE}/trivy_${VER}_Linux-64bit.tar.gz
+          curl -sSL -O ${BASE}/trivy_${VER}_checksums.txt
+          sha256sum --ignore-missing -c trivy_${VER}_checksums.txt
+          tar -xzf trivy_${VER}_Linux-64bit.tar.gz trivy
+          "$RUNNER_TEMP/trivy" config --severity HIGH,CRITICAL --exit-code 1 "$GITHUB_WORKSPACE/GitOps"
