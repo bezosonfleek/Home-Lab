@@ -1,3 +1,4 @@
+---
 - name: Floci-Setup
   hosts: floci
   become: true
@@ -9,4 +10,16 @@
           - docker.io
           - docker-compose-v2
         state: present
-        update_cache: true       
+        update_cache: true
+
+    - name: Ensure user is in Docker Group
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: true
+
+    - name: Ensure Docker service is started and enabled
+      ansible.builtin.systemd_service:
+        name: docker
+        state: started
+        enabled: true
