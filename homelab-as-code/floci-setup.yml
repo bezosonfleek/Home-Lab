@@ -3,6 +3,10 @@
   hosts: floci
   become: true
 
+  vars:
+    floci_dir: /opt/floci
+    floci_port: 4566
+
   tasks:
     - name: Install Docker
       ansible.builtin.apt:
@@ -23,3 +27,50 @@
         name: docker
         state: started
         enabled: true
+
+    - name: Create Floci deployment directory
+      ansible.builtin.file:
+        path: "{{ floci_dir }}"
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0755"
+
+    - name: Write Floci docker-compose.yml
+      ansible.builtin.copy:
+        dest: "{{ floci_dir }}/docker-compose.yml"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0644"
+        content: |
+          services:
+            floci:
+              image: floci/floci:latest
+              container_name: floci
+              restart: unless-stopped
+              ports:
+                - "{{ floci_port }}:4566"
+              volumes:
+                - floci-data:/app/data
+                - /var/run/docker.sock:/var/run/docker.sock
+              environment:
+                FLOCI_STORAGE_MODE: persistent
+                FLOCI_STORAGE_PERSISTENT_PATH: /app/data
+
+          volumes:
+            floci-data:
+
+    - name: Deploy Floci stack with Compose v2
+      community.docker.docker_compose_v2:
+        project_src: "{{ floci_dir }}"
+        state: present
+        pull: missing
+
+    - name: Wait for Floci health endpoint
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ floci_port }}/_floci/health"
+        status_code: 200
+      register: floci_health
+      until: floci_health.status == 200
+      retries: 15
+      delay: 2

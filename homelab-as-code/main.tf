@@ -23,10 +23,11 @@ resource "proxmox_virtual_environment_vm" "floci" {
 
   cpu {
     cores = 2
+    type  = "host"
   }
 
   memory {
-    dedicated = 2048
+    dedicated = 3072
   }
 
   network_device {
@@ -41,5 +42,9 @@ resource "proxmox_virtual_environment_vm" "floci" {
 
   initialization {
     datastore_id = "local-lvm"
+  }
+
+  lifecycle {
+    ignore_changes = [cdrom]
   }
 }
