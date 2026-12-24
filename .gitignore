@@ -6,3 +6,6 @@ terraform.tfvars
 
 .terraform/
 .terraform.lock.hcl
+
+#Personal files
+*.me

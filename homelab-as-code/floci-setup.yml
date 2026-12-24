@@ -1,0 +1,12 @@
+- name: Floci-Setup
+  hosts: floci
+  become: true
+
+  tasks:
+    - name: Install Docker
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+        update_cache: true       

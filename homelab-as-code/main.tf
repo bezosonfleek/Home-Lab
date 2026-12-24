@@ -15,9 +15,11 @@ locals {
 }
 
 resource "proxmox_virtual_environment_vm" "floci" {
-  name      = local.vms["floci"].name
+  name      = local.vms.floci.name
   node_name = var.proxmox_node
-  vm_id     = local.vms["floci"].vm_id
+  vm_id     = local.vms.floci.vm_id
+
+  boot_order = ["scsi0", "net0"]
 
   cpu {
     cores = 2
@@ -35,11 +37,6 @@ resource "proxmox_virtual_environment_vm" "floci" {
     datastore_id = "local-lvm"
     interface    = "scsi0"
     size         = 20
-  }
-
-  cdrom {
-    interface = "ide2"
-    file_id   = local.ubuntu_iso_file
   }
 
   initialization {

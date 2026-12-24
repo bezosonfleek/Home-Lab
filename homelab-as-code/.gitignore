@@ -1,0 +1,26 @@
+# Terraform local state and cache
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Variable files (real values live here)
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Plans and logs
+*tfplan
+crash.log
+crash.*.log
+
+# Overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Secrets
+.env
+*.env
+*.pem
+*.key
