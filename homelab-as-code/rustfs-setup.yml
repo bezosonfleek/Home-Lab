@@ -1,0 +1,95 @@
+---
+- name: RustFS-Setup
+  hosts: rustfs
+  become: true
+
+  vars:
+    rustfs_dir: /opt/rustfs
+
+  vars_prompt:
+    - name: rustfs_access_key
+      prompt: RustFS access key
+      private: false
+    - name: rustfs_secret_key
+      prompt: RustFS secret key
+      private: true
+
+  tasks:
+    - name: Install Docker
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+        update_cache: true
+
+    - name: Ensure user is in Docker Group
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: docker
+        append: true
+
+    - name: Ensure Docker service is started and enabled
+      ansible.builtin.systemd_service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Create RustFS data and log directories
+      ansible.builtin.file:
+        path: "{{ rustfs_dir }}/{{ item }}"
+        state: directory
+        owner: "10001"
+        group: "10001"
+        mode: "0750"
+      loop:
+        - data
+        - logs
+
+    - name: Write RustFS keys
+      ansible.builtin.copy:
+        dest: "{{ rustfs_dir }}/rustfs.env"
+        owner: root
+        group: root
+        mode: "0600"
+        content: |
+          RUSTFS_ACCESS_KEY={{ rustfs_access_key }}
+          RUSTFS_SECRET_KEY={{ rustfs_secret_key }}
+      no_log: true
+
+    - name: Write RustFS docker-compose.yml
+      ansible.builtin.copy:
+        dest: "{{ rustfs_dir }}/docker-compose.yml"
+        mode: "0644"
+        content: |
+          services:
+            rustfs:
+              image: rustfs/rustfs:latest
+              container_name: rustfs
+              restart: unless-stopped
+              ports:
+                - "9000:9000"
+                - "9001:9001"
+              env_file:
+                - rustfs.env
+              environment:
+                RUSTFS_CONSOLE_ENABLE: "true"
+                RUSTFS_OBS_LOG_DIRECTORY: /logs
+              volumes:
+                - ./data:/data
+                - ./logs:/logs
+
+    - name: Deploy RustFS stack with Compose v2
+      community.docker.docker_compose_v2:
+        project_src: "{{ rustfs_dir }}"
+        state: present
+        pull: missing
+
+    - name: Wait for RustFS health endpoint
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:9000/health/ready"
+        status_code: 200
+      register: rustfs_health
+      until: rustfs_health.status == 200
+      retries: 15
+      delay: 2
