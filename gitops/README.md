@@ -1,6 +1,6 @@
 # GitOps Delivery Pipeline
 
-Git as the single source of truth for a single-node Kubernetes (MicroK8s) cluster in my home lab.
+Git as the single source of truth for a Kubernetes (kubeadm) cluster in my home lab.
 
 Every change goes through a pull request, is validated by GitHub Actions, and after merge is applied to the cluster by a self-hosted runner. Secrets are encrypted in the repo, drift is detected on a schedule, and the goal is that the whole setup can be rebuilt from this folder.
 
@@ -19,7 +19,7 @@ Every change goes through a pull request, is validated by GitHub Actions, and af
 
 | Area | Choice |
 |---|---|
-| Cluster | MicroK8s (single node) |
+| Cluster | kubeadm, Kubernetes 1.30 (1 control plane, 3 workers) |
 | CI/CD | GitHub Actions, with a self-hosted runner for deploys |
 | Validation | yamllint, kubeconform, gitleaks, Trivy (config scan) |
 | Secrets | SOPS + age |
@@ -40,6 +40,8 @@ Home-Lab/
     platform/
       rbac/
         namespace.yaml       # gitops-lab namespace
+        serviceaccount.yaml  # ci-deployer identity
+        rolebinding.yaml     # admin role in gitops-lab only
 ```
 
 GitHub only reads workflows from the repository root, so the workflow lives in `.github/workflows/` and is limited to this folder with a `paths` filter. New folders (`apps/`, `clusters/`, `secrets/`, `docs/`) are added when their first real file is.
@@ -52,13 +54,36 @@ The `gitops-pr-checks` workflow runs on pull requests, and on pushes to `main`, 
 - Uses `permissions: contents: read`, which limits the automatic `GITHUB_TOKEN` to reading repository contents. Any scope not listed is set to none, so a compromised action could not push commits or alter workflows
 - Lints all YAML with yamllint using the rules in `GitOps/.yamllint`
 - Validates manifests against the Kubernetes 1.30 API schemas with kubeconform in strict mode, so unknown or misspelled fields fail the check
+- Scans the full git history for committed secrets with gitleaks, with findings redacted in the public log
+- Scans manifests for misconfigurations with Trivy (HIGH and CRITICAL fail the check), installed as a pinned, checksum-verified binary
 
-Run the same check locally before pushing:
+## Running the checks locally
+
+CI runs these checks on every pull request. Run them first to catch problems before pushing. The workflow file pins the tool versions, so keep your local versions in line with it.
+
+Install yamllint with `pip install yamllint`, and get the `kubeconform`, `trivy` and `gitleaks` binaries from their GitHub releases pages.
+
+From the repository root:
 
 ```bash
-cd GitOps
-yamllint .
+# YAML lint, schema validation and misconfiguration scan (run inside GitOps/)
+(cd GitOps \
+  && yamllint . \
+  && kubeconform -strict -summary -kubernetes-version 1.30.0 platform \
+  && trivy config --severity HIGH,CRITICAL --exit-code 1 .)
+
+# secret scan over the full git history (run from the repo root)
+gitleaks detect --source . --redact -v
 ```
+
+If you change the workflow file itself, also check it for tabs, trailing spaces and syntax errors:
+
+```bash
+grep -nP '\t| +$' .github/workflows/gitops-pr-checks.yml
+yamllint -d relaxed .github/workflows/gitops-pr-checks.yml
+```
+
+The second command warns about line length on the long `curl` lines, which is expected.
 
 ## Bootstrap policy
 
@@ -73,7 +98,7 @@ Manifests are never applied straight from a raw GitHub URL, because that runs wh
 
 ## Security model
 
-This repository is public, so the deployment side is designed with that in mind:
+This repository is public, so the deployment side is designed with that in mind. The runner and deploy workflow are not set up yet, so the points below describe the intended design:
 
 - Pull requests from forks never reach the runner. Fork workflows require approval, and the deploy workflow triggers only on pushes to `main` and manual dispatch, never on `pull_request`
 - The deploy job uses a GitHub Environment with a required reviewer
@@ -82,15 +107,20 @@ This repository is public, so the deployment side is designed with that in mind:
 - Secrets are committed only as SOPS-encrypted files. The age private key is never committed
 - No hostnames or addresses of private infrastructure are committed
 
+## Access model
+
+The pipeline never uses cluster-admin credentials. It deploys as a dedicated ServiceAccount, `ci-deployer`, in the `gitops-lab` namespace. A RoleBinding grants that account the built-in `admin` role inside that namespace only, so a compromised runner can affect one namespace, not the cluster. Cluster-wide objects (CRDs, ingress controller) are bootstrapped separately by hand.
+
 ## Status
 
 - [x] `gitops-lab` namespace manifest, applied once as the bootstrap step
 - [x] yamllint PR check
 - [x] kubeconform PR check
-- [ ] gitleaks PR check
-- [ ] Trivy config scan
+- [x] gitleaks PR check
+- [x] Trivy config scan
 - [ ] SOPS + age for secrets
-- [ ] `ci-deployer` ServiceAccount and RoleBinding
+- [x] `ci-deployer` ServiceAccount and RoleBinding manifests
+- [ ] RBAC bootstrap applied to the cluster, scoping verified with `kubectl auth can-i`
 - [ ] Self-hosted runner, hardened for a public repository
 - [ ] Deploy workflow with smoke test and notification
 - [ ] Adopt existing Traefik into Git, add cert-manager
