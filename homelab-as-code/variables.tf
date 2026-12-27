@@ -9,3 +9,38 @@ variable "proxmox_node" {
   description = "Node name"
   default     = "sakoracorp"
 }
+
+variable "image_datastore" {
+  type        = string
+  description = "File storage for the cloud image (needs the Import content type)"
+  default     = "iso-and-backups"
+}
+
+variable "vm_datastore" {
+  type        = string
+  description = "Storage for VM disks and cloud-init drives"
+  default     = "local-lvm"
+}
+
+variable "gateway" {
+  type        = string
+  description = "LAN gateway"
+  default     = "192.168.0.1"
+}
+
+variable "dns_servers" {
+  type        = list(string)
+  description = "DNS servers for the VMs"
+  default     = ["1.1.1.1", "8.8.8.8"]
+}
+
+variable "vm_user" {
+  type        = string
+  description = "User created by cloud-init"
+  default     = "sakora"
+}
+
+variable "ssh_public_key" {
+  type        = string
+  description = "SSH public key for the cloud-init user"
+}
