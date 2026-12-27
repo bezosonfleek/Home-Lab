@@ -3,13 +3,13 @@ name: gitops-pr-checks
 on:
   pull_request:
     paths:
-      - 'GitOps/**'
+      - 'gitops/**'
       - '.github/workflows/gitops-pr-checks.yml'
 
   push:
     branches: [main]
     paths:
-      - 'GitOps/**'
+      - 'gitops/**'
       - '.github/workflows/gitops-pr-checks.yml'
 
 permissions:
@@ -24,13 +24,13 @@ jobs:
           fetch-depth: 0
 
       - name: yamllint
-        working-directory: GitOps
+        working-directory: gitops
         run: |
           pip install yamllint
           yamllint .
 
       - name: kubeconform
-        working-directory: GitOps
+        working-directory: gitops
         run: |
           curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
           ./kubeconform -strict -summary -kubernetes-version 1.30.0 platform
@@ -49,4 +49,4 @@ jobs:
           curl -sSL -O ${BASE}/trivy_${VER}_checksums.txt
           sha256sum --ignore-missing -c trivy_${VER}_checksums.txt
           tar -xzf trivy_${VER}_Linux-64bit.tar.gz trivy
-          "$RUNNER_TEMP/trivy" config --severity HIGH,CRITICAL --exit-code 1 "$GITHUB_WORKSPACE/GitOps"
+          "$RUNNER_TEMP/trivy" config --severity HIGH,CRITICAL --exit-code 1 "$GITHUB_WORKSPACE/gitops"
