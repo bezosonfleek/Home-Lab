@@ -10,14 +10,6 @@ locals {
       disk   = 20
     }
 
-    rustfs = {
-      vm_id  = 111
-      name   = "ubu-rustfs"
-      ip     = "192.168.0.111/24"
-      cores  = 2
-      memory = 2048
-      disk   = 20
-    }
   }
 }
 
