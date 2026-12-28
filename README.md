@@ -8,7 +8,7 @@ A collection of projects, configurations, and experiments from my personal home 
 
 | Folder | Description |
 |---|---|
-| [`VM Automation/`](./proxmox-vm-automation)/) | VM creation automation with Terraform & Cloud-Init on Proxmox VE |
+| [`VM Automation/`](./proxmox-vm-automation) | VM creation automation with Terraform & Cloud-Init on Proxmox VE |
 | [`VM Isolation/`](./proxmox-vm-isolation/) | VM Isolation of Linux Mint Host on Proxmox VE using Linux Bridges & NAT routing|
 
 > More projects will be added as the lab grows.
