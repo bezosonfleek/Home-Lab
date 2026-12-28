@@ -6,6 +6,6 @@ output "ssh_commands" {
 
 output "service_urls" {
   value = {
-    floci          = "http://${split("/", local.vms.floci.ip)[0]}:4566"
+    floci = "http://${split("/", local.vms.floci.ip)[0]}:4566"
   }
 }

@@ -15,12 +15,12 @@ locals {
 
 # Downloaded once by Proxmox itself, then imported into each VM disk.
 resource "proxmox_download_file" "ubuntu_cloud_image" {
-  node_name    = var.proxmox_node
-  datastore_id = var.image_datastore
-  content_type = "import" # the datastore must have "Import" enabled
-  url          = "https://cloud-images.ubuntu.com/releases/resolute/release/ubuntu-26.04-server-cloudimg-amd64.img"
-  file_name    = "ubuntu-26.04-server-cloudimg-amd64.qcow2" # .img is really qcow2
-  overwrite    = false
+  node_name      = var.proxmox_node
+  datastore_id   = var.image_datastore
+  content_type   = "import" # the datastore must have "Import" enabled
+  url            = "https://cloud-images.ubuntu.com/releases/resolute/release/ubuntu-26.04-server-cloudimg-amd64.img"
+  file_name      = "ubuntu-26.04-server-cloudimg-amd64.qcow2" # .img is really qcow2
+  overwrite      = false
   upload_timeout = 3600
 }
 
