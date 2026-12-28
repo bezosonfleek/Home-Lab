@@ -8,8 +8,10 @@ A collection of projects, configurations, and experiments from my personal home 
 
 | Folder | Description |
 |---|---|
-| [`VM Automation/`](./proxmox-vm-automation) | VM creation automation with Terraform & Cloud-Init on Proxmox VE |
-| [`VM Isolation/`](./proxmox-vm-isolation/) | VM Isolation of Linux Mint Host on Proxmox VE using Linux Bridges & NAT routing|
+| [`proxmox-vm-automation/`](proxmox-vm-automation/) | VM creation automation with Terraform & Cloud-Init on Proxmox VE |
+| [`proxmox-vm-isolation/`](proxmox-vm-isolation/) | VM Isolation of Linux Mint Host on Proxmox VE using Linux Bridges & NAT routing |
+| [`homelab-as-code/`](homelab-as-code/) | Proxmox VMs managed with Terraform, state stored in RustFS |
+| [`rustfs-vm/`](rustfs-vm/) | RustFS VM, managed separately with local state |
 
 > More projects will be added as the lab grows.
 

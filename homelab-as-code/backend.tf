@@ -1,7 +1,7 @@
 terraform {
   backend "s3" {
     bucket = "homelab-tfstate"
-    key = "homelab/terraform.tfstate"
+    key    = "homelab/terraform.tfstate"
     region = "us-east-1"
 
     endpoints = { s3 = "http://192.168.0.111:9000" }
