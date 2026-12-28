@@ -97,3 +97,4 @@ After rebuilding a VM, clear its old SSH host key first: `ssh-keygen -R 192.168.
 - Floci has access to the VM's Docker socket (effectively root on that VM). Keep it on the LAN.
 - The services use plain HTTP.
 - Container images use the `latest` tag. Pin versions for repeatable builds.
+- Move the RustFS VM into its own Terraform project with separate state, so the state backend isn't managed by the state it stores.

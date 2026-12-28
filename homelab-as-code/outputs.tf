@@ -7,7 +7,5 @@ output "ssh_commands" {
 output "service_urls" {
   value = {
     floci          = "http://${split("/", local.vms.floci.ip)[0]}:4566"
-    rustfs_api     = "http://${split("/", local.vms.rustfs.ip)[0]}:9000"
-    rustfs_console = "http://${split("/", local.vms.rustfs.ip)[0]}:9001"
   }
 }
