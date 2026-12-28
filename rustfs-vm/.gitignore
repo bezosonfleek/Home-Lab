@@ -1,3 +1,10 @@
+terraform.tfvars
+*.tfvars.json
+
+*.tfstate
+*.tfstate.*
+
 .terraform/
-*.tfstate*
-*.tfvars
+
+#Personal files
+*.me
