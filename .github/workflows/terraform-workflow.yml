@@ -1,0 +1,17 @@
+---
+name: terraform-ci-checks
+
+"on":
+  pull_request:
+    paths: ['**/*.tf', '**/*.tfvars', '**/*.tf.json']
+  push:
+    branches: [main]
+    paths: ['**/*.tf', '**/*.tfvars', '**/*.tf.json']
+  workflow_dispatch:
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
