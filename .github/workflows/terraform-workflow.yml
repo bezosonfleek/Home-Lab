@@ -48,6 +48,13 @@ jobs:
       - name: Terraform Plan
         run: terraform plan -out=tfplan
 
+      - name: Upload tfplan
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan
+          path: homelab-as-code/tfplan
+          retention-days: 1
+
       - name: Disconnect WireGuard
         if: always()
         shell: bash
@@ -79,6 +86,12 @@ jobs:
 
       - name: Terraform Init
         run: terraform init
+
+      - name: Download tfplan
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan
+          path: homelab-as-code
 
       - name: Terraform Apply
         run: terraform apply -auto-approve tfplan
