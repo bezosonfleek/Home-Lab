@@ -24,7 +24,6 @@ resource "proxmox_download_file" "ubuntu_cloud_image" {
   upload_timeout = 3600
 }
 
-# The empty VM. It stays off until cloud-init is attached below.
 resource "proxmox_virtual_environment_vm" "vm" {
   for_each = local.vms
 
@@ -114,5 +113,6 @@ resource "proxmox_cloudinit_bootstrap" "vm" {
 
   lifecycle {
     replace_triggered_by = [proxmox_virtual_environment_vm.vm[each.key].id]
+    ignore_changes       = [network_config]
   }
 }
