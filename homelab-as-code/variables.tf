@@ -31,7 +31,7 @@ variable "gateway" {
 variable "dns_servers" {
   type        = list(string)
   description = "DNS servers for the VMs"
-  default     = ["1.1.1.1", "8.8.8.8"]
+  default     = ["192.168.0.204", "1.1.1.1"]
 }
 
 variable "vm_user" {

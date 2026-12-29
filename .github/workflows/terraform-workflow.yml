@@ -16,6 +16,8 @@ defaults:
 env:
   AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
   AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  TF_VAR_ssh_public_key: ${{ secrets.SSH_PUBLIC_KEY }}
+  PROXMOX_VE_API_TOKEN: ${{ secrets.PROXMOX_VE_API_TOKEN }}
 
 jobs:
   plan:
@@ -44,10 +46,15 @@ jobs:
       - name: Terraform Validate
         run: terraform validate
 
-      - name: Debug path and files
-        run: pwd && ls -la
       - name: Terraform Plan
         run: terraform plan -out=tfplan
+
+      - name: Upload tfplan
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan
+          path: homelab-as-code/tfplan
+          retention-days: 1
 
       - name: Disconnect WireGuard
         if: always()
@@ -80,6 +87,12 @@ jobs:
 
       - name: Terraform Init
         run: terraform init
+
+      - name: Download tfplan
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan
+          path: homelab-as-code
 
       - name: Terraform Apply
         run: terraform apply -auto-approve tfplan
