@@ -5,7 +5,7 @@ locals {
       vm_id  = 110
       name   = "ubu-floci"
       ip     = "192.168.0.110/24"
-      cores  = 2
+      cores  = 1
       memory = 2048
       disk   = 20
     }
