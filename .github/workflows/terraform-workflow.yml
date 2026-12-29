@@ -31,7 +31,9 @@ jobs:
           printf '%s\n' "${{ secrets.WG_CONFIG }}" | sudo tee /etc/wireguard/wg0.conf >/dev/null
           sudo chmod 600 /etc/wireguard/wg0.conf
           sudo wg-quick up wg0
-          curl -i --max-time 5 http://192.168.0.111:9000 || true
+          sudo wg show wg0
+          ip route get 192.168.0.111
+          curl -iv --max-time 5 http://192.168.0.111:9000 || true
 
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v2
@@ -70,7 +72,8 @@ jobs:
           sudo chmod 600 /etc/wireguard/wg0.conf
           sudo wg-quick up wg0
           sudo wg show wg0
-          curl -i --max-time 5 http://192.168.0.111:9000
+          ip route get 192.168.0.111
+          curl -iv --max-time 5 http://192.168.0.111:9000 || true
 
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v2
@@ -81,12 +84,9 @@ jobs:
       - name: Terraform Apply
         run: terraform apply -auto-approve tfplan
 
-      - name: Connect WireGuard
+      - name: Disconnect WireGuard
+        if: always()
         shell: bash
         run: |
-          sudo apt-get update && sudo apt-get install -y wireguard-tools
-          printf '%s\n' "${{ secrets.WG_CONFIG }}" | sudo tee /etc/wireguard/wg0.conf >/dev/null
-          sudo chmod 600 /etc/wireguard/wg0.conf
-          sudo wg-quick up wg0
-          sudo wg show wg0
-          curl -i --max-time 5 http://192.168.0.111:9000
+          sudo wg-quick down wg0 || true
+          sudo rm -f /etc/wireguard/wg0.conf
