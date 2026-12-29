@@ -1,13 +1,17 @@
 ---
-name: terraform-ci-checks
+name: homelab-terraform-checks
 
-"on":
+on:
   pull_request:
     paths: ['**/*.tf', '**/*.tfvars', '**/*.tf.json']
   push:
     branches: [main]
     paths: ['**/*.tf', '**/*.tfvars', '**/*.tf.json']
   workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: homelab-as-code
 
 jobs:
   plan:
